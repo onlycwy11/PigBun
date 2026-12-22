@@ -1,6 +1,6 @@
 # 用「一笼图标（方蒸笼）」重做 App 图标
 #  传统图标：抠掉外围纯白，铺满各 dpi
-#  自适应：前景 = 蒸笼（占 60%），底色透明（不铺蓝卡）
+#  自适应：前景 = 蒸笼（占 68%，正好铺满遮罩可见区），底色透明
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
@@ -132,7 +132,7 @@ foreach ($k in $sizes.Keys) {
 }
 
 # 自适应前景：留安全区
-[SteamerIcon]::Fit($tmp, (Join-Path $root 'app\res\drawable\ic_launcher_fg.png'), 432, 0.60)
+[SteamerIcon]::Fit($tmp, (Join-Path $root 'app\res\drawable\ic_launcher_fg.png'), 432, 0.68)
 
 # 母版与预览用大图
 [SteamerIcon]::Fit($tmp, 'D:\Doubao\assets\pigbun\pigbun-icon-1024.png', 1024, 1.0)

@@ -92,9 +92,9 @@ public static class IconPreview3
 
             g.DrawLine(pen, 50, 560, 1420, 560);
             g.DrawString("PigBun · 把图标包成小猪", fS, ink2, 50, 585);
-            g.DrawString("圆角方形蒸笼 + 四只小猪包；自适应图标底色透明（无蓝色底卡），前景占 108dp 画布 60%",
+            g.DrawString("圆角方形蒸笼 + 四只小猪包；无底卡：蒸笼占 108dp 画布 68%，正好顶满遮罩可见区",
                 fS, ink2, 50, 615);
-            g.DrawString("旧版对照：底色 #DCEBF9 蓝卡 + 前景 50%", fS, ink2, 50, 645);
+            g.DrawString("旧版对照：底色 #DCEBF9 蓝卡 + 前景 50%（已废弃）", fS, ink2, 50, 645);
             c.Save(dst, ImageFormat.Png);
         }
     }

@@ -132,6 +132,9 @@ public class MainActivity extends Activity implements DeskWorkspace.Listener {
     private int filter = 0;          // 0 全部 / 1 已配 / 2 未配
     private String query = "";
     private File lastApk;
+    /** 预览最多画这么多个的小图；再多就把预览开销压住，包的完整内容以实际生成为准。 */
+    private static final int PREVIEW_MAX = 36;
+
     private int previewGen = 0;
     /** 绑定包数据时不要把控件上的临时值又写回包，避免互相覆盖。 */
     private boolean binding = false;
@@ -1413,7 +1416,7 @@ public class MainActivity extends Activity implements DeskWorkspace.Listener {
             @Override
             public void run() {
                 final List<Bitmap> bmps = new ArrayList<Bitmap>();
-                int n = Math.min(9, list.size());
+                int n = Math.min(PREVIEW_MAX, list.size());
                 for (int i = 0; i < n; i++) {
                     AppEntry e = list.get(i);
                     ImageStore.ImageItem item = store.byId(e.imageId);
@@ -1468,8 +1471,11 @@ public class MainActivity extends Activity implements DeskWorkspace.Listener {
                         preview.setIcons(bmps);
                         if (total == 0) {
                             previewHint.setText("还没配图");
+                        } else if (total > PREVIEW_MAX) {
+                            previewHint.setText("共 " + total + " 个 · 可上下滑动（这里画前 "
+                                    + PREVIEW_MAX + " 个）");
                         } else if (total > 9) {
-                            previewHint.setText("共 " + total + " 个，显示前 9 个");
+                            previewHint.setText("共 " + total + " 个 · 可上下滑动");
                         } else {
                             previewHint.setText("共 " + total + " 个");
                         }
