@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        说明页专用主题。
+
+        Android 12+ 冷启动会自动弹一次「应用图标 + 背景色」的开屏（splash），
+        再叠上系统默认的窗口开/关动画，最后才是页面自己的入场动画 ——
+        三段叠在一起，看起来就是「先出现一次、闪一下、再动画出现」。
+        这里把前两段都关掉：开屏图标换成透明、窗口开/关动画换成 0 毫秒，
+        页面的入场动画就成了唯一一段。
+
+        windowBackground 用页面底色，避免冷启动先白一帧。
+    -->
+    <style name="PackInfoTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/pack_bg</item>
+        <item name="android:windowAnimationStyle">@style/PackInfoWindowAnim</item>
+        <item name="android:windowSplashScreenBackground">@color/pack_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
+
+    <!-- 0 毫秒的窗口动画：等于系统不掺和，只剩页面里的入场动画 -->
+    <style name="PackInfoWindowAnim">
+        <item name="android:activityOpenEnterAnimation">@anim/pack_none</item>
+        <item name="android:activityOpenExitAnimation">@anim/pack_none</item>
+        <item name="android:activityCloseEnterAnimation">@anim/pack_none</item>
+        <item name="android:activityCloseExitAnimation">@anim/pack_none</item>
+    </style>
+</resources>

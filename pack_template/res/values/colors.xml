@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 和 PackInfoActivity.COLOR_BG 保持一致：冷启动时先铺这块底色，不闪白 -->
+    <color name="pack_bg">#F7FAFD</color>
+</resources>

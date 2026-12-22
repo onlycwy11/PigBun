@@ -79,6 +79,13 @@ public class PackInfoActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // 关掉窗口自身的开/关动画：系统那段（尤其 Android 12+ 的开屏图标）和页面里的
+        // 入场动画叠起来，看起来就是「先出来一次、闪一下、再动一次」。
+        try {
+            getWindow().setWindowAnimations(0);
+        } catch (Throwable ignored) {
+        }
+
         String name = "图标包";
         String author = "";
         String desc = "";
@@ -355,7 +362,31 @@ public class PackInfoActivity extends Activity {
         hero.setScaleY(0.97f);
         hero.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
                 .setStartDelay(80).setDuration(640)
-                .setInterpolator(new DecelerateInterpolator()).start();
+                .setInterpolator(new DecelerateInterpolator())
+                .withEndAction(new Runnable() {
+                    @Override
+                    public void run() {
+                        // 入场结束才挂滚动监听：AbsListView 首次布局就会回调一次 onScroll，
+                        // 若这时直接 setAlpha(1 - 0.5t)，会把正在淡入的 hero 一把拉到 1，
+                        // 下一帧动画又把它按回 0.x —— 看着就是「出现、闪一下、再出现」。
+                        if (items.isEmpty()) {
+                            return;
+                        }
+                        grid.setOnScrollListener(new AbsListView.OnScrollListener() {
+                            @Override
+                            public void onScrollStateChanged(AbsListView v, int state) {
+                            }
+
+                            @Override
+                            public void onScroll(AbsListView v, int first, int visible, int totalItems) {
+                                float t = Math.max(0f, Math.min(1f, first / 3f));
+                                hero.setAlpha(1f - 0.5f * t);
+                                hero.setTranslationY(-dp(8) * t);
+                            }
+                        });
+                    }
+                })
+                .start();
 
         // 2. 包图标：背后光晕一呼一吸，图标本身极轻微地共振
         if (packIcon != 0) {
@@ -395,20 +426,6 @@ public class PackInfoActivity extends Activity {
         //    表现就是「先弹出来、又整体消失、再弹一次」的闪。改成手动给当前可见的每一格排队。
         if (!items.isEmpty()) {
             playGridEnter(grid);
-
-            // 5. 往下滑图标墙时，hero 轻微淡出并上移，制造层次
-            grid.setOnScrollListener(new AbsListView.OnScrollListener() {
-                @Override
-                public void onScrollStateChanged(AbsListView v, int state) {
-                }
-
-                @Override
-                public void onScroll(AbsListView v, int first, int visible, int totalItems) {
-                    float t = Math.max(0f, Math.min(1f, first / 3f));
-                    hero.setAlpha(1f - 0.5f * t);
-                    hero.setTranslationY(-dp(8) * t);
-                }
-            });
         }
 
         // 6. 底部说明稍晚一点浮上来
