@@ -38,3 +38,6 @@ pack_template/res/drawable-nodpi/ic_[0-9][0-9][0-9].png
 *.iml
 Thumbs.db
 .DS_Store
+
+# 文案对照表里有旧的个人邮箱，不随仓库发布
+/文案对照表.md

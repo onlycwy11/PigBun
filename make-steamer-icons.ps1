@@ -146,7 +146,7 @@ foreach ($k in $sizes.Keys) {
 }
 
 # 自适应前景：留安全区
-[SteamerIcon]::Fit($solid, (Join-Path $root 'app\res\drawable\ic_launcher_fg.png'), 432, 1.0)
+[SteamerIcon]::Fit($solid, (Join-Path $root 'app\res\drawable\ic_launcher_fg.png'), 432, 0.667)
 
 # 母版与预览用大图
 [SteamerIcon]::Fit($solid, 'D:\Doubao\assets\pigbun\pigbun-icon-1024.png', 1024, 1.0)

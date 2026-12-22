@@ -8,6 +8,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
@@ -456,6 +457,7 @@ public class DeskWorkspace {
     private View cursorCell(final DeskPackManager.DeskPack pack, final int state) {
         final String imgId = mgr.cursorOf(pack, state);
         final ImageStore.ImageItem item = imgId == null ? null : store().byId(imgId);
+        final int[] design = mgr.cursorDesignOf(pack);
 
         LinearLayout box = new LinearLayout(act);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -472,7 +474,7 @@ public class DeskWorkspace {
         iv.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         if (item != null) {
-            Bitmap b = cursorThumb(item, 44);
+            Bitmap b = cursorThumb(item, 44, design);
             if (b != null) {
                 iv.setImageBitmap(b);
             }
@@ -505,18 +507,198 @@ public class DeskWorkspace {
         box.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                chooseImageForState(pack, state);
+                pickImageForCursor(pack, state);
             }
         });
         box.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
-                mgr.setCursor(pack, state, null);
-                refresh();
+                openCursorDesign(pack, state);
                 return true;
             }
         });
         return box;
+    }
+
+    /** 长按任意一格进设计；清空某个状态改用设计对话框里的「清掉这一格」。 */
+    private void openCursorDesign(final DeskPackManager.DeskPack pack, final int state) {
+        final int[] d = mgr.cursorDesignOf(pack);
+        final int[] shape = {d[0]};
+        final int[] bg = {d[1]};
+        final int[] margin = {d[2]};
+        final int[] cut = {d[3]};
+
+        String imgId = mgr.cursorOf(pack, state);
+        ImageStore.ImageItem probe = imgId == null ? null : store().byId(imgId);
+        if (probe == null && !store().items().isEmpty()) {
+            probe = store().items().get(0);
+        }
+        final Bitmap src = probe == null ? null : load(probe, 256);
+
+        LinearLayout box = new LinearLayout(act);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(10), dp(20), dp(4));
+
+        final ImageView pv = new ImageView(act);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(dp(72), dp(72));
+        plp.gravity = Gravity.CENTER_HORIZONTAL;
+        pv.setLayoutParams(plp);
+        pv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        box.addView(pv);
+
+        LinearLayout shapeRow = new LinearLayout(act);
+        shapeRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams srlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        srlp.topMargin = dp(10);
+        shapeRow.setLayoutParams(srlp);
+        final TextView[] shapeChips = new TextView[3];
+        for (int i = 0; i < 3; i++) {
+            final int idx = i;
+            shapeChips[i] = chip(SHAPE_NAME[i], new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    shape[0] = idx;
+                    styleChips(shapeChips, idx);
+                    if (src != null) {
+                        pv.setImageBitmap(cursorFrame(src, 144, shape[0], bg[0], margin[0], cut[0] == 1));
+                    }
+                }
+            });
+            shapeRow.addView(shapeChips[i], weight());
+        }
+        box.addView(shapeRow);
+
+        LinearLayout bgRow = new LinearLayout(act);
+        bgRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams brlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        brlp.topMargin = dp(8);
+        bgRow.setLayoutParams(brlp);
+        final TextView[] bgChips = new TextView[3];
+        for (int i = 0; i < 3; i++) {
+            final int idx = i;
+            bgChips[i] = chip(BG_NAME[i], new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    bg[0] = idx;
+                    styleChips(bgChips, idx);
+                    if (src != null) {
+                        pv.setImageBitmap(cursorFrame(src, 144, shape[0], bg[0], margin[0], cut[0] == 1));
+                    }
+                }
+            });
+            bgRow.addView(bgChips[i], weight());
+        }
+        box.addView(bgRow);
+
+        final TextView cutChip = chip("去白底：开", null);
+        cutChip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                cut[0] = cut[0] == 1 ? 0 : 1;
+                cutChip.setText(cut[0] == 1 ? "去白底：开" : "去白底：关");
+                cutChip.setBackgroundResource(cut[0] == 1 ? R.drawable.bg_chip_on : R.drawable.bg_chip);
+                cutChip.setTextColor(color(cut[0] == 1 ? R.color.on_brand : R.color.sub));
+                if (src != null) {
+                    pv.setImageBitmap(cursorFrame(src, 144, shape[0], bg[0], margin[0], cut[0] == 1));
+                }
+            }
+        });
+        LinearLayout.LayoutParams clp2 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp2.topMargin = dp(8);
+        cutChip.setLayoutParams(clp2);
+        cutChip.setBackgroundResource(cut[0] == 1 ? R.drawable.bg_chip_on : R.drawable.bg_chip);
+        cutChip.setTextColor(color(cut[0] == 1 ? R.color.on_brand : R.color.sub));
+        box.addView(cutChip);
+
+        LinearLayout marginRow = new LinearLayout(act);
+        marginRow.setOrientation(LinearLayout.HORIZONTAL);
+        marginRow.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams mrpl = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mrpl.topMargin = dp(10);
+        marginRow.setLayoutParams(mrpl);
+
+        TextView label = new TextView(act);
+        label.setText("边距");
+        label.setTextSize(12);
+        label.setTextColor(color(R.color.sub));
+        marginRow.addView(label);
+
+        final TextView value = new TextView(act);
+        value.setText(margin[0] + "%");
+        value.setTextSize(12);
+        value.setTextColor(color(R.color.primary));
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(dp(44),
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        vlp.leftMargin = dp(8);
+        value.setLayoutParams(vlp);
+        marginRow.addView(value);
+
+        SeekBar bar = new SeekBar(act);
+        bar.setMax(20);
+        bar.setProgress(margin[0]);
+        bar.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                margin[0] = progress;
+                value.setText(progress + "%");
+                if (src != null) {
+                    pv.setImageBitmap(cursorFrame(src, 144, shape[0], bg[0], margin[0], cut[0] == 1));
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar sb) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar sb) {
+            }
+        });
+        marginRow.addView(bar);
+        box.addView(marginRow);
+
+        TextView hint = new TextView(act);
+        hint.setText("这套样式对 15 个指针状态统一生效；每个状态用哪张图还是点格子单独选。");
+        hint.setTextSize(11);
+        hint.setTextColor(color(R.color.ink_3));
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = dp(10);
+        hint.setLayoutParams(hlp);
+        box.addView(hint);
+
+        styleChips(shapeChips, shape[0]);
+        styleChips(bgChips, bg[0]);
+        if (src != null) {
+            pv.setImageBitmap(cursorFrame(src, 144, shape[0], bg[0], margin[0], cut[0] == 1));
+        }
+
+        new AlertDialog.Builder(act)
+                .setTitle("指针样式：" + CursorSpec.NAME[state])
+                .setView(box)
+                .setPositiveButton("保存", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        mgr.setCursorDesign(pack, shape[0], bg[0], margin[0], cut[0]);
+                        thumbs.clear();
+                        refresh();
+                    }
+                })
+                .setNeutralButton("清掉这一格", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        mgr.setCursor(pack, state, null);
+                        refresh();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     // ================================================================== 设计对话框
@@ -695,52 +877,108 @@ public class DeskWorkspace {
 
     // ================================================================== 指针选图
 
-    private void chooseImageForState(final DeskPackManager.DeskPack pack, final int state) {
-        final List<ImageStore.ImageItem> images = store().items();
-        if (images.isEmpty()) {
-            listener.toast(act.getString(R.string.desk_no_image));
-            return;
-        }
-        final String[] names = new String[images.size()];
-        for (int i = 0; i < images.size(); i++) {
-            names[i] = images.get(i).name;
-        }
-        new AlertDialog.Builder(act)
-                .setTitle("给「" + CursorSpec.NAME[state] + "」选一张图")
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        mgr.setCursor(pack, state, images.get(which).id);
-                        refresh();
-                    }
-                })
-                .setNegativeButton("取消", null)
-                .show();
+    private interface OnPick {
+        void onPick(ImageStore.ImageItem item);
+    }
+
+    private void pickImageForCursor(final DeskPackManager.DeskPack pack, final int state) {
+        pickImageDialog("给「" + CursorSpec.NAME[state] + "」选一张图", new OnPick() {
+            @Override
+            public void onPick(ImageStore.ImageItem item) {
+                mgr.setCursor(pack, state, item.id);
+                thumbs.clear();
+                refresh();
+            }
+        });
     }
 
     private void pickImageForAllCursors(final DeskPackManager.DeskPack pack) {
+        pickImageDialog("15 个状态都用这一张", new OnPick() {
+            @Override
+            public void onPick(ImageStore.ImageItem item) {
+                for (int i = 0; i < CursorSpec.count(); i++) {
+                    mgr.setCursor(pack, i, item.id);
+                }
+                thumbs.clear();
+                refresh();
+            }
+        });
+    }
+
+    /** 带缩略图的选图弹窗：三列网格，点一下就选中（原来只有文件名，等于看不见图）。 */
+    private void pickImageDialog(String title, final OnPick cb) {
         final List<ImageStore.ImageItem> images = store().items();
         if (images.isEmpty()) {
             listener.toast(act.getString(R.string.desk_no_image));
             return;
         }
-        final String[] names = new String[images.size()];
+        ScrollView sv = new ScrollView(act);
+        LinearLayout col = new LinearLayout(act);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(12), dp(4), dp(12), dp(10));
+        sv.addView(col);
+
+        final AlertDialog[] holder = new AlertDialog[1];
+        LinearLayout row = null;
         for (int i = 0; i < images.size(); i++) {
-            names[i] = images.get(i).name;
-        }
-        new AlertDialog.Builder(act)
-                .setTitle("15 个状态都用这一张")
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        for (int i = 0; i < CursorSpec.count(); i++) {
-                            mgr.setCursor(pack, i, images.get(which).id);
-                        }
-                        refresh();
+            if (i % 3 == 0) {
+                row = new LinearLayout(act);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                rlp.topMargin = dp(6);
+                row.setLayoutParams(rlp);
+                col.addView(row);
+            }
+            final ImageStore.ImageItem it = images.get(i);
+            LinearLayout cell = new LinearLayout(act);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(Gravity.CENTER_HORIZONTAL);
+            cell.setPadding(dp(6), dp(6), dp(6), dp(6));
+            cell.setBackgroundResource(R.drawable.bg_tile);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            clp.leftMargin = dp(3);
+            clp.rightMargin = dp(3);
+            cell.setLayoutParams(clp);
+
+            ImageView iv = new ImageView(act);
+            iv.setLayoutParams(new LinearLayout.LayoutParams(dp(56), dp(56)));
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            Bitmap thumb = plainThumb(it, 56);
+            if (thumb != null) {
+                iv.setImageBitmap(thumb);
+            }
+            cell.addView(iv);
+
+            TextView nm = new TextView(act);
+            nm.setText(shortName(it.name));
+            nm.setTextSize(9);
+            nm.setSingleLine(true);
+            nm.setEllipsize(TextUtils.TruncateAt.END);
+            nm.setGravity(Gravity.CENTER);
+            nm.setTextColor(color(R.color.ink_2));
+            cell.addView(nm);
+
+            cell.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (holder[0] != null) {
+                        holder[0].dismiss();
                     }
-                })
+                    cb.onPick(it);
+                }
+            });
+            row.addView(cell);
+        }
+
+        holder[0] = new AlertDialog.Builder(act)
+                .setTitle(title)
+                .setView(sv)
                 .setNegativeButton("取消", null)
-                .show();
+                .create();
+        holder[0].show();
     }
 
     private void randomCursors(DeskPackManager.DeskPack pack) {
@@ -812,6 +1050,7 @@ public class DeskWorkspace {
             return;
         }
         listener.toast("正在打包 " + chosen.size() + " 个 .ico…");
+        final String folder = baseName(pack.name) + "-图标/";
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -832,11 +1071,11 @@ public class DeskWorkspace {
                             b.recycle();
                         }
                         src.recycle();
-                        items.add(new Zip.Item(uniqueName(items, baseName(it.name), ".ico"),
+                        items.add(new Zip.Item(folder + uniqueName(items, baseName(it.name), ".ico"),
                                 data, false));
                     }
-                    items.add(new Zip.Item("作者信息.txt", authorBytes(pack).getBytes("UTF-8"), false));
-                    items.add(new Zip.Item("用法说明.txt", icoHelp().getBytes("UTF-8"), false));
+                    items.add(new Zip.Item(folder + "作者信息.txt", authorBytes(pack).getBytes("UTF-8"), false));
+                    items.add(new Zip.Item(folder + "用法说明.txt", icoHelp().getBytes("UTF-8"), false));
                     Zip.write(tempZip(), items);
                     final String out = writeToDownloads(baseName(pack.name) + "-ICO-"
                             + stamp() + ".zip", "application/zip", tempZip());
@@ -863,6 +1102,8 @@ public class DeskWorkspace {
 
     private void exportCursor(final DeskPackManager.DeskPack pack) {
         final List<Zip.Item> items = new ArrayList<Zip.Item>();
+        // 全部塞进一个同名文件夹：直接解压到桌面/下载目录也不会散落一地
+        final String folder = baseName(pack.name) + "-指针/";
         final List<Integer> states = new ArrayList<Integer>();
         for (int i = 0; i < CursorSpec.count(); i++) {
             if (mgr.cursorOf(pack, i) != null) {
@@ -878,6 +1119,7 @@ public class DeskWorkspace {
             @Override
             public void run() {
                 try {
+                    final int[] cd = mgr.cursorDesignOf(pack);
                     for (int state : states) {
                         String id = mgr.cursorOf(pack, state);
                         ImageStore.ImageItem it = store().byId(id);
@@ -890,7 +1132,7 @@ public class DeskWorkspace {
                         }
                         Bitmap[] frames = new Bitmap[CUR_SIZES.length];
                         for (int i = 0; i < CUR_SIZES.length; i++) {
-                            frames[i] = cursorFrame(src, CUR_SIZES[i]);
+                            frames[i] = cursorFrame(src, CUR_SIZES[i], cd[0], cd[1], cd[2], cd[3] == 1);
                         }
                         byte[] data = IcoWriter.cur(frames,
                                 CursorSpec.HOT[state][0], CursorSpec.HOT[state][1]);
@@ -898,11 +1140,18 @@ public class DeskWorkspace {
                             b.recycle();
                         }
                         src.recycle();
-                        items.add(new Zip.Item(CursorSpec.FILE[state], data, false));
+                        items.add(new Zip.Item(folder + CursorSpec.FILE[state], data, false));
                     }
-                    items.add(new Zip.Item("install.inf", inf(pack).getBytes("UTF-8"), false));
-                    items.add(new Zip.Item("作者信息.txt", authorBytes(pack).getBytes("UTF-8"), false));
-                    items.add(new Zip.Item("用法说明.txt", curHelp().getBytes("UTF-8"), false));
+                    items.add(new Zip.Item(folder + "install.inf", inf(pack).getBytes("UTF-8"), false));
+                    items.add(new Zip.Item(folder + "一键安装指针.cmd", applyCmd().getBytes("UTF-8"), false));
+                    items.add(new Zip.Item(folder + "恢复默认指针.cmd", resetCmd().getBytes("UTF-8"), false));
+                    items.add(new Zip.Item(folder + "打开指针设置.cmd", openMouseCmd().getBytes("UTF-8"), false));
+                    items.add(new Zip.Item(folder + "apply-cursor.ps1",
+                            bom(cursorPs1(pack, false)), false));
+                    items.add(new Zip.Item(folder + "reset-cursor.ps1",
+                            bom(cursorPs1(pack, true)), false));
+                    items.add(new Zip.Item(folder + "作者信息.txt", authorBytes(pack).getBytes("UTF-8"), false));
+                    items.add(new Zip.Item(folder + "用法说明.txt", curHelp().getBytes("UTF-8"), false));
                     Zip.write(tempZip(), items);
                     final String out = writeToDownloads(baseName(pack.name) + "-指针-"
                             + stamp() + ".zip", "application/zip", tempZip());
@@ -968,6 +1217,110 @@ public class DeskWorkspace {
         return sb.toString();
     }
 
+    /**
+     * 一键安装脚本：本体只负责调用 PowerShell，保持纯 ASCII。
+     * 以前把中文直接写进 .cmd，cmd 按 936 代码页解码 UTF-8 字节，窗口里全是乱码。
+     */
+    private String applyCmd() {
+        return "@echo off\r\n"
+                + "title PigBun cursor install\r\n"
+                + "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0apply-cursor.ps1\"\r\n"
+                + "if errorlevel 1 echo [!] PowerShell failed to run.\r\n"
+                + "pause\r\n";
+    }
+
+    private String resetCmd() {
+        return "@echo off\r\n"
+                + "title PigBun cursor restore\r\n"
+                + "powershell -NoProfile -ExecutionPolicy Bypass -File \"%~dp0reset-cursor.ps1\"\r\n"
+                + "if errorlevel 1 echo [!] PowerShell failed to run.\r\n"
+                + "pause\r\n";
+    }
+
+    /** 直接打开系统「鼠标 → 指针」页。 */
+    private String openMouseCmd() {
+        return "@echo off\r\n"
+                + "rundll32.exe shell32.dll,Control_RunDLL main.cpl @0,1\r\n"
+                + "start \"\" ms-settings:mousetouchpad\r\n";
+    }
+
+    /** UTF-8 + BOM，否则 PowerShell 5.1 会按 GBK 读，中文提示变乱码。 */
+    private static byte[] bom(String s) throws java.io.UnsupportedEncodingException {
+        byte[] body = s.getBytes("UTF-8");
+        byte[] out = new byte[body.length + 3];
+        out[0] = (byte) 0xEF;
+        out[1] = (byte) 0xBB;
+        out[2] = (byte) 0xBF;
+        System.arraycopy(body, 0, out, 3, body.length);
+        return out;
+    }
+
+    /**
+     * 真正的安装/还原逻辑。
+     *
+     * <p>只写当前用户的 HKCU\Control Panel\Cursors，值指向解压目录里的 .cur，不复制文件、不需要管理员。
+     * 写完必须调 SystemParametersInfo(SPI_SETCURSORS) 让系统重新加载——光改注册表当前指针不会变，
+     * 这也是「点了安装却没反应」的原因；那个 API 的 winIni 要传 0，带 SPIF_UPDATEINIFILE 会返回失败。
+     */
+    private String cursorPs1(DeskPackManager.DeskPack pack, boolean reset) {
+        String scheme = baseName(pack.name);
+        StringBuilder sb = new StringBuilder();
+        sb.append("# 由 PigBun 生成：").append(reset ? "恢复 Windows 默认指针" : "套用本套指针").append("\r\n");
+        sb.append("$ErrorActionPreference = 'Continue'\r\n");
+        sb.append("$dir = Split-Path -Parent $MyInvocation.MyCommand.Path\r\n");
+        sb.append("$key = 'HKCU:\\Control Panel\\Cursors'\r\n");
+        sb.append("$names = @('Arrow','Help','AppStarting','Wait','Crosshair','IBeam','NWPen',")
+                .append("'No','SizeNS','SizeWE','SizeNWSE','SizeNESW','SizeAll','UpArrow','Hand')\r\n");
+        sb.append("$files = @('Normal Select.cur','Help Select.cur','Working in Background.cur',")
+                .append("'Busy.cur','Precision Select.cur','Text Select.cur','Handwriting.cur',")
+                .append("'Unavailable.cur','Vertical Resize.cur','Horizontal Resize.cur',")
+                .append("'Diagonal Resize 1.cur','Diagonal Resize 2.cur','Move.cur',")
+                .append("'Alternate Select.cur','Link Select.cur')\r\n");
+        if (reset) {
+            sb.append("foreach ($n in $names) {\r\n");
+            sb.append("    Remove-ItemProperty -LiteralPath $key -Name $n -ErrorAction SilentlyContinue\r\n");
+            sb.append("}\r\n");
+            sb.append("Set-ItemProperty -LiteralPath $key -Name '(default)' -Value ''\r\n");
+        } else {
+            sb.append("$missing = @()\r\n");
+            sb.append("for ($i = 0; $i -lt $files.Count; $i++) {\r\n");
+            sb.append("    $p = Join-Path $dir $files[$i]\r\n");
+            sb.append("    if (Test-Path -LiteralPath $p) {\r\n");
+            sb.append("        New-ItemProperty -LiteralPath $key -Name $names[$i] ")
+                    .append("-PropertyType ExpandString -Value $p -Force | Out-Null\r\n");
+            sb.append("    } else {\r\n");
+            sb.append("        $missing += $files[$i]\r\n");
+            sb.append("    }\r\n");
+            sb.append("}\r\n");
+            sb.append("Set-ItemProperty -LiteralPath $key -Name '(default)' -Value '")
+                    .append(scheme).append("'\r\n");
+            sb.append("New-ItemProperty -LiteralPath $key -Name 'Scheme Source' ")
+                    .append("-PropertyType DWord -Value 1 -Force | Out-Null\r\n");
+        }
+        sb.append("$sig = '[DllImport(\"user32.dll\")] public static extern int SystemParametersInfo(int a, int b, System.IntPtr c, int d);'\r\n");
+        sb.append("try {\r\n");
+        sb.append("    $api = Add-Type -MemberDefinition $sig -Name 'PigBunSpi' ")
+                .append("-Namespace 'PigBun' -PassThru\r\n");
+        sb.append("    [void]$api::SystemParametersInfo(0x57, 0, [System.IntPtr]::Zero, 0)\r\n");
+        sb.append("} catch {\r\n");
+        sb.append("    Start-Process -FilePath 'rundll32.exe' ")
+                .append("-ArgumentList 'user32.dll,UpdatePerUserSystemParameters' -NoNewWindow -Wait\r\n");
+        sb.append("}\r\n");
+        if (!reset) {
+            sb.append("if ($missing.Count -gt 0) {\r\n");
+            sb.append("    Write-Host ('[!] 缺少文件：' + ($missing -join '、')) -ForegroundColor Yellow\r\n");
+            sb.append("}\r\n");
+        }
+        sb.append("Write-Host ''\r\n");
+        if (reset) {
+            sb.append("Write-Host '已恢复 Windows 默认指针。' -ForegroundColor Green\r\n");
+        } else {
+            sb.append("Write-Host ('已套用指针方案：").append(scheme)
+                    .append("') -ForegroundColor Green\r\n");
+            sb.append("Write-Host '指针应当立刻变化；若没变，注销后重新登录即可。'\r\n");
+        }
+        return sb.toString();
+    }
     private String authorBytes(DeskPackManager.DeskPack pack) {
         return "名称：" + pack.name + "\n"
                 + "作者：" + (TextUtils.isEmpty(pack.author) ? "未署名" : pack.author) + "\n"
@@ -987,14 +1340,21 @@ public class DeskWorkspace {
     }
 
     private String curHelp() {
-        return "一、一键安装（推荐）\n"
-                + "1. 把整个文件夹解压出来；\n"
-                + "2. 右键 install.inf →「安装」（有提示就选「仍要安装」）；\n"
-                + "3. 打开「设置 → 蓝牙和其他设备 → 鼠标 → 其他鼠标设置 → 指针」，\n"
+        return "一、一键安装（推荐，不需要管理员权限）\n"
+                + "1. 压缩包里就是一个文件夹，整个解压出来（别把里面的文件单独拖出来）；\n"
+                + "2. 双击文件夹里的「一键安装指针.cmd」；\n"
+                + "3. 窗口里显示「已套用指针方案」后，指针就换好了，直接关窗口即可。\n"
+                + "4. 想还原：双击「恢复默认指针.cmd」。\n\n"
+                + "注意：.cur 必须留在这个文件夹里，别删别挪——注册表里记的是它们的绝对路径。\n"
+                + "如果双击 .cmd 弹「Windows 已保护你的电脑」：点「更多信息」→「仍要运行」，\n"
+                + "或右键 .cmd →「属性」→ 勾「解除锁定」→ 确定后再双击。\n\n"
+                + "二、装成系统里的「指针方案」（会复制到 C:\\Windows\\Cursors，需要管理员）\n"
+                + "1. 右键 install.inf →「安装」（有提示就选「仍要安装」）；\n"
+                + "2. 打开「设置 → 蓝牙和其他设备 → 鼠标 → 其他鼠标设置 → 指针」，\n"
                 + "   在「方案」下拉里选中本套指针，确定。\n\n"
-                + "二、手动逐个换\n"
+                + "三、手动逐个换\n"
                 + "同上进到「指针」页，双击某个状态 →「浏览」，选对应的 .cur 文件即可。\n\n"
-                + "三、状态与文件对应\n"
+                + "四、状态与文件对应\n"
                 + "正常选择 = Normal Select.cur，帮助选择 = Help Select.cur，\n"
                 + "后台运行 = Working in Background.cur，忙碌 = Busy.cur，\n"
                 + "精确定位 = Precision Select.cur，文本选择 = Text Select.cur，\n"
@@ -1002,7 +1362,6 @@ public class DeskWorkspace {
                 + "垂直/水平/两个对角 = Vertical / Horizontal / Diagonal Resize 1|2.cur，\n"
                 + "移动 = Move.cur，候选 = Alternate Select.cur，链接选择 = Link Select.cur。\n";
     }
-
     // ================================================================== 渲染
 
     /** 套上「形状 + 底色 + 边距」画一帧。 */
@@ -1026,30 +1385,126 @@ public class DeskWorkspace {
         return out;
     }
 
-    /** 指针：原图 + 白底转透明，否则方方正正的图片当指针太丑。 */
-    private Bitmap cursorFrame(Bitmap src, int size) {
-        Bitmap scaled = Bitmap.createScaledBitmap(src, size, size, true);
-        int w = scaled.getWidth();
-        int h = scaled.getHeight();
-        int[] px = new int[w * h];
-        scaled.getPixels(px, 0, w, 0, 0, w, h);
-        for (int i = 0; i < px.length; i++) {
-            int c = px[i];
-            int r = (c >> 16) & 0xFF;
-            int g = (c >> 8) & 0xFF;
-            int b = c & 0xFF;
-            int bright = Math.max(r, Math.max(g, b));
-            int a = (235 - bright) * 255 / 35;      // 白 → 0，深色 → 255，中间过渡
-            if (a < 0) {
-                a = 0;
-            }
-            if (a > 255) {
-                a = 255;
-            }
-            px[i] = (a << 24) | (r << 16) | (g << 8) | b;
+    /** 指针：套统一设计（形状 / 底色 / 边距）+ 可选白底转透明。 */
+    private Bitmap cursorFrame(Bitmap src, int size, int shapeIdx, int bgIdx,
+                               int marginPct, boolean cutWhite) {
+        if (src == null) {
+            return Bitmap.createBitmap(Math.max(1, size), Math.max(1, size), Bitmap.Config.ARGB_8888);
         }
-        scaled.setPixels(px, 0, w, 0, 0, w, h);
-        return scaled;
+        float margin = marginPct / 100f;
+        int inner = Math.max(4, Math.round(size * (1f - 2f * margin)));
+        Bitmap shaped = IconRenderer.render(src, inner, shapeOf(shapeIdx),
+                IconRenderer.DEFAULT_RADIUS, 1f, 0f, 0f, 0f, 0);
+        if (cutWhite) {
+            shaped = cutWhite(shaped);
+        }
+        if (shaped.getWidth() != inner) {
+            inner = shaped.getWidth();
+        }
+        Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(out);
+        int bg = bgColorOf(bgIdx);
+        if ((bg >>> 24) != 0) {
+            c.drawColor(bg);
+        }
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        c.drawBitmap(shaped, (size - shaped.getWidth()) / 2f, (size - shaped.getHeight()) / 2f, p);
+        shaped.recycle();
+        return out;
+    }
+
+    /**
+     * 白底抠透明：只清掉「和图像边缘连通的近白区域」。
+     *
+     * <p>旧做法按亮度逐像素算 alpha（(235-bright)*255/35），浅色插画会整体发虚、
+     * 浅色块被抹成半透明。现在从四边向内做连通填充：只有一路连到边上的白才算背景，
+     * 画面内部的白色（白兔、高光）和彩色块原样保留，抠完是硬边，不会再半透明。
+     */
+    private Bitmap cutWhite(Bitmap src) {
+        int w = src.getWidth();
+        int h = src.getHeight();
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+
+        // 原图本身带透明通道（PNG 去底图）就完全不动：用户已经抠好了，再抠会伤到纯白主体
+        for (int i = 0; i < px.length; i++) {
+            if (((px[i] >>> 24) & 0xFF) < 250) {
+                return src;
+            }
+        }
+
+        int[] stack = new int[w * h];
+        int top = 0;
+        boolean[] seen = new boolean[w * h];
+
+        // 只有四边上够白的像素才能当种子
+        for (int x = 0; x < w; x++) {
+            int i0 = x;
+            if (!seen[i0] && nearWhite(px[i0])) {
+                seen[i0] = true;
+                stack[top++] = i0;
+            }
+            int i1 = (h - 1) * w + x;
+            if (!seen[i1] && nearWhite(px[i1])) {
+                seen[i1] = true;
+                stack[top++] = i1;
+            }
+        }
+        for (int y = 0; y < h; y++) {
+            int i0 = y * w;
+            if (!seen[i0] && nearWhite(px[i0])) {
+                seen[i0] = true;
+                stack[top++] = i0;
+            }
+            int i1 = y * w + w - 1;
+            if (!seen[i1] && nearWhite(px[i1])) {
+                seen[i1] = true;
+                stack[top++] = i1;
+            }
+        }
+        if (top == 0) {
+            return src;                    // 四边都不白，没有可抠的背景
+        }
+
+        int cleared = 0;
+        while (top > 0) {
+            int idx = stack[--top];
+            px[idx] = px[idx] & 0x00FFFFFF;
+            cleared++;
+            int x = idx % w;
+            int y = idx / w;
+            if (x > 0 && !seen[idx - 1] && nearWhite(px[idx - 1])) {
+                seen[idx - 1] = true;
+                stack[top++] = idx - 1;
+            }
+            if (x + 1 < w && !seen[idx + 1] && nearWhite(px[idx + 1])) {
+                seen[idx + 1] = true;
+                stack[top++] = idx + 1;
+            }
+            if (y > 0 && !seen[idx - w] && nearWhite(px[idx - w])) {
+                seen[idx - w] = true;
+                stack[top++] = idx - w;
+            }
+            if (y + 1 < h && !seen[idx + w] && nearWhite(px[idx + w])) {
+                seen[idx + w] = true;
+                stack[top++] = idx + w;
+            }
+        }
+        if (cleared * 200 < px.length) {   // 清掉不到 0.5%，等于本来就没白底
+            return src;
+        }
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(px, 0, w, 0, 0, w, h);
+        src.recycle();
+        return out;
+    }
+
+    /** 近白判定：三个通道都要够亮，偏色的浅块（浅粉、浅黄）不算背景。 */
+    private static boolean nearWhite(int c) {
+        int r = (c >> 16) & 0xFF;
+        int g = (c >> 8) & 0xFF;
+        int b = c & 0xFF;
+        return Math.min(r, Math.min(g, b)) >= 232;
     }
 
     private Bitmap previewThumb(DeskPackManager.DeskPack pack, ImageStore.ImageItem it, int dpSize) {
@@ -1069,8 +1524,8 @@ public class DeskWorkspace {
         return out;
     }
 
-    private Bitmap cursorThumb(ImageStore.ImageItem it, int dpSize) {
-        String key = "c" + it.id + "-" + dpSize;
+    private Bitmap cursorThumb(ImageStore.ImageItem it, int dpSize, int[] d) {
+        String key = "c" + it.id + "-" + dpSize + "-" + d[0] + "-" + d[1] + "-" + d[2] + "-" + d[3];
         Bitmap cached = thumbs.get(key);
         if (cached != null && !cached.isRecycled()) {
             return cached;
@@ -1079,7 +1534,44 @@ public class DeskWorkspace {
         if (src == null) {
             return null;
         }
-        Bitmap out = cursorFrame(src, dp(dpSize) * 2);
+        Bitmap out = cursorFrame(src, dp(dpSize) * 2, d[0], d[1], d[2], d[3] == 1);
+        src.recycle();
+        put(key, out);
+        return out;
+    }
+
+    /** 选图弹窗里的原样缩略图，垫一层浅格纹，透明的地方也看得见。 */
+    private Bitmap plainThumb(ImageStore.ImageItem it, int dpSize) {
+        String key = "p" + it.id + "-" + dpSize;
+        Bitmap cached = thumbs.get(key);
+        if (cached != null && !cached.isRecycled()) {
+            return cached;
+        }
+        Bitmap src = load(it, 160);
+        if (src == null) {
+            return null;
+        }
+        int size = dp(dpSize) * 2;
+        Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(out);
+        Paint fill = new Paint();
+        fill.setColor(0xFFFFFFFF);
+        c.drawRect(0, 0, size, size, fill);
+        fill.setColor(0xFFEDF3FA);
+        int cell = Math.max(4, size / 8);
+        for (int y = 0; y < size; y += cell) {
+            for (int x = 0; x < size; x += cell) {
+                if (((x / cell) + (y / cell)) % 2 == 0) {
+                    c.drawRect(x, y, Math.min(size, x + cell), Math.min(size, y + cell), fill);
+                }
+            }
+        }
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        float k = Math.min(size / (float) src.getWidth(), size / (float) src.getHeight());
+        int w = Math.max(1, Math.round(src.getWidth() * k));
+        int h = Math.max(1, Math.round(src.getHeight() * k));
+        c.drawBitmap(src, new Rect(0, 0, src.getWidth(), src.getHeight()),
+                new Rect((size - w) / 2, (size - h) / 2, (size - w) / 2 + w, (size - h) / 2 + h), p);
         src.recycle();
         put(key, out);
         return out;

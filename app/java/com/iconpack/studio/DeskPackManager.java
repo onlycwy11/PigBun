@@ -33,6 +33,8 @@ public final class DeskPackManager {
         public boolean icosInited = false;
         /** 状态序号 -> imageId */
         public JSONObject cursors = new JSONObject();
+        /** 指针的统一设计：{s:形状, b:底色, m:边距%, cut:是否抠白} */
+        public JSONObject cursorDesign = new JSONObject();
         public long updated;
     }
 
@@ -92,6 +94,7 @@ public final class DeskPackManager {
         p.icos = copyArray(src.icos);
         p.icosInited = src.icosInited;
         p.cursors = copy(src.cursors);
+        p.cursorDesign = copy(src.cursorDesign);
         p.updated = System.currentTimeMillis();
         packs.add(p);
         currentId = p.id;
@@ -212,6 +215,35 @@ public final class DeskPackManager {
         return n;
     }
 
+    /** @return {shape, bg, marginPct, cutWhite} 指针的统一设计 */
+    public int[] cursorDesignOf(DeskPack p) {
+        try {
+            JSONObject o = p.cursorDesign;
+            if (o != null) {
+                return new int[]{o.optInt("s", IconRenderer.SHAPE_ORIGIN),
+                        o.optInt("b", 0),
+                        o.optInt("m", 2),
+                        o.optInt("cut", 1)};
+            }
+        } catch (Throwable ignored) {
+        }
+        return new int[]{IconRenderer.SHAPE_ORIGIN, 0, 2, 1};
+    }
+
+    public void setCursorDesign(DeskPack p, int shape, int bg, int margin, int cut) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("s", shape);
+            o.put("b", bg);
+            o.put("m", margin);
+            o.put("cut", cut);
+            p.cursorDesign = o;
+            p.updated = System.currentTimeMillis();
+            save();
+        } catch (Throwable ignored) {
+        }
+    }
+
     // ------------------------------------------------------------------ 存取
 
     public void save() {
@@ -226,6 +258,7 @@ public final class DeskPackManager {
                 o.put("icos", p.icos);
                 o.put("icosInited", p.icosInited);
                 o.put("cursors", p.cursors);
+                o.put("cursorDesign", p.cursorDesign);
                 o.put("updated", p.updated);
                 arr.put(o);
             } catch (Throwable ignored) {
@@ -259,6 +292,10 @@ public final class DeskPackManager {
                         p.icos = new JSONArray();
                     }
                     p.icosInited = o.optBoolean("icosInited", false);
+                    p.cursorDesign = o.optJSONObject("cursorDesign");
+                    if (p.cursorDesign == null) {
+                        p.cursorDesign = new JSONObject();
+                    }
                     p.cursors = o.optJSONObject("cursors");
                     if (p.cursors == null) {
                         p.cursors = new JSONObject();

@@ -42,6 +42,7 @@ public final class Zip {
         long[] sizes = new long[n];
         int[] methods = new int[n];
         byte[][] names = new byte[n][];
+        int[] flags = new int[n];
         int[] extraLens = new int[n];
 
         BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(out), 1 << 16);
@@ -51,6 +52,8 @@ public final class Zip {
                 Item it = items.get(i);
                 byte[] nameBytes = it.name.getBytes("UTF-8");
                 names[i] = nameBytes;
+                // 名字里有非 ASCII 就必须置 EFS 标志位，否则 Windows 解压时按本地代码页解码，中文名全乱码
+                flags[i] = asciiOnly(nameBytes) ? 0 : 0x0800;
                 sizes[i] = it.data.length;
 
                 CRC32 crc = new CRC32();
@@ -83,7 +86,7 @@ public final class Zip {
                 // local file header
                 writeInt(bos, LOCAL_SIG);
                 writeShort(bos, 20);
-                writeShort(bos, 0);
+                writeShort(bos, flags[i]);
                 writeShort(bos, method);
                 writeShort(bos, 0);
                 writeShort(bos, 0x21);
@@ -110,7 +113,7 @@ public final class Zip {
                 writeInt(bos, CD_SIG);
                 writeShort(bos, 20);
                 writeShort(bos, 20);
-                writeShort(bos, 0);
+                writeShort(bos, flags[i]);
                 writeShort(bos, methods[i]);
                 writeShort(bos, 0);
                 writeShort(bos, 0x21);
@@ -160,6 +163,15 @@ public final class Zip {
         } finally {
             d.end();
         }
+    }
+
+    private static boolean asciiOnly(byte[] name) {
+        for (byte b : name) {
+            if ((b & 0xFF) > 0x7F) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void writeShort(BufferedOutputStream out, int v) throws IOException {
