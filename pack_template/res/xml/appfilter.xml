@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  占位内容：真正的映射在生成图标包时由 Axml.java 写入二进制 XML 覆盖这里。
+  桌面（Nova/ADW/ColorOS 等）读的是 res/xml 里这份「已编译」的 XML，不是 assets 里那份文本，
+  所以这个文件必须存在，哪怕一开始是空的。
+-->
+<resources>
+    <item component="ComponentInfo{com.iconpack.studio.generated/.Placeholder}" drawable="ic_000" />
+</resources>

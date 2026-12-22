@@ -1,0 +1,40 @@
+# 构建产物（只在本地存在，发布时以 GitHub Releases 提供）
+/dist/
+/build/
+*.idsig
+
+# 签名密钥与口令：绝对不能进仓库。
+# 任何人拿到同一包名 + 同一签名的 APK 都能覆盖安装你的用户。
+signing.p12
+signing-pass.txt
+app/assets/signing_key.der
+app/assets/signing_cert.der
+*.p12
+*.jks
+*.keystore
+*.pepk
+
+# 命令行工具链：体积大且属于 Android SDK 组件，按 README 自行放置
+/_toolchain/bt/
+/_toolchain/bt37/
+/_toolchain/plat/
+/_toolchain/libs/
+/_toolchain/out/
+/_toolchain/*.zip
+/_toolchain/axmltest/
+/_toolchain/Inspect*
+/_toolchain/ArscTest.java
+/_toolchain/AxmlTest.java
+/_toolchain/SignDerTest.java
+*.class
+
+# 构建时生成的中间产物
+app/assets/iconpack_template.apk
+pack_template/res/drawable-nodpi/ic_[0-9][0-9][0-9].png
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+*.iml
+Thumbs.db
+.DS_Store

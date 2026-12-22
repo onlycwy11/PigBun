@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_title">PigBun</string>
+    <string name="app_subtitle">把图标包成小猪</string>
+
+    <!-- 批次一：止血改动新增文案 -->
+    <string name="btn_build_running">正在生成…</string>
+    <string name="btn_import_busy">正在导入…</string>
+    <string name="clear_title">清空所有图片？</string>
+    <string name="clear_msg_images">将删除 %1$d 张图片。此操作不可撤销。</string>
+    <string name="clear_msg_both">将删除 %1$d 张图片，并清除 %2$d 个 App 的配图。此操作不可撤销。</string>
+    <string name="clear_action">清空</string>
+    <string name="clear_done">已清空</string>
+    <string name="clear_nothing">已经没有可清空的内容</string>
+    <string name="import_preparing">准备导入 %1$d 张图片…</string>
+    <string name="import_progress">正在导入 %1$d/%2$d…（已成功 %3$d 张）</string>
+    <string name="import_partial">导入结束：成功 %1$d 张，失败 %2$d 张</string>
+    <string name="import_ok">已导入 %1$d 张图片</string>
+    <string name="import_failed">导入失败：%1$s</string>
+
+    <string name="step_tab1">① 选图</string>
+    <string name="step_tab2">② 配图</string>
+    <string name="step_tab3">③ 生成</string>
+
+    <string name="tab_images">图片</string>
+    <string name="tab_apps">配图</string>
+    <string name="tab_build">生成</string>
+
+    <string name="step1_title">批量导入图片</string>
+    <string name="step1_desc">一次选中多张，支持 JPG / JPEG / PNG / WEBP。导入后到「配图」分配给 App。</string>
+    <string name="btn_import">批量导入图片</string>
+    <string name="btn_clear">清空</string>
+    <string name="images_empty">还没有导入图片\n点上面的按钮，一次可以选很多张</string>
+    <string name="images_none">已导入 0 张</string>
+
+    <string name="step2_title">② 为 App 配图</string>
+    <string name="step2_desc">点某个 App 选一张图；也可以先按顺序自动铺开，再逐个调整。</string>
+    <string name="search_hint">搜索 App 名称或包名</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_done">已配</string>
+    <string name="filter_none">未配</string>
+    <string name="btn_auto">自动分配</string>
+    <string name="assign_none">未设置</string>
+    <string name="assign_done">已设置</string>
+
+    <string name="step3_title">③ 生成图标包</string>
+    <string name="step3_desc">生成的图标包是标准 APK，安装后在桌面「图标」里选中即可全局生效。</string>
+    <string name="preview_title">效果预览</string>
+    <string name="hint_name">图标包名称</string>
+    <string name="pack_name_hint">我的图标包</string>
+    <string name="shape_title">图标形状</string>
+    <string name="radius_title">圆角大小（仅圆角方形生效）</string>
+    <string name="shape_round">圆角方形</string>
+    <string name="shape_circle">圆形</string>
+    <string name="shape_origin">原图</string>
+    <string name="btn_build">一键生成图标包</string>
+    <string name="btn_install">立即安装</string>
+    <string name="btn_export">导出 APK</string>
+    <string name="btn_cfg_out">导出配置</string>
+    <string name="btn_cfg_in">导入配置</string>
+    <string name="btn_png">效果图</string>
+    <string name="build_ready">图标包已生成：%1$d 个图标，%2$s</string>
+    <string name="pick_title">选择图片</string>
+    <string name="toast_need_image">请先导入图片</string>
+    <string name="toast_need_assign">请先给至少一个 App 配图</string>
+    <string name="toast_no_app">没有读取到可用的 App</string>
+    <string name="install_denied">需要允许「安装未知应用」才能安装图标包</string>
+    <string name="exported">已导出到 下载/PigBun/</string>
+    <string name="empty_apps">正在读取已安装的应用…</string>
+
+    <!-- v3.0 多图标包 / 我的页 -->
+    <string name="tab_me">我的</string>
+    <string name="hint_author_old_unused">作者 / 备注（只在 PigBun 内显示）</string>
+    <string name="author_hint">例如：张三</string>
+    <string name="btn_pack_icon">包图标</string>
+    <string name="pack_icon_none">点这张空位就能选一张，装包的人是拿它当封面</string>
+    <string name="pack_icon_set">点一下换一张 · 已设置，%1$s</string>
+    <string name="pack_icon_cleared">已恢复默认图标</string>
+    <string name="me_packs_title">我的图标包</string>
+    <string name="pack_summary">%1$d 个包 · 当前「%2$s」</string>
+    <string name="btn_new_pack">新建</string>
+    <string name="btn_dup_pack">复制</string>
+    <string name="btn_del_pack">删除</string>
+    <string name="pack_current">当前</string>
+    <string name="pack_meta">%1$d 个图标</string>
+    <string name="pack_row_switch">切换</string>
+    <string name="new_pack_title">新建图标包</string>
+    <string name="new_pack_hint">图标包名称</string>
+    <string name="dup_pack_title">复制当前图标包</string>
+    <string name="dup_pack_hint">新包名称</string>
+    <string name="del_pack_title">删除图标包</string>
+    <string name="del_pack_msg">会连同「%1$s」里的图片和配图一起删除，且不可恢复。确定删除？</string>
+    <string name="del_pack_only">至少保留一个图标包</string>
+    <string name="pack_created">已新建「%1$s」</string>
+    <string name="pack_duplicated">已复制为「%1$s」</string>
+    <string name="pack_deleted">已删除</string>
+    <string name="pack_switched">已切换到「%1$s」</string>
+    <string name="info_back_glyph">‹</string>
+    <string name="me_usage_title">使用说明</string>
+    <string name="me_usage_hint">导入图片 → 配图 → 生成 → 装到桌面</string>
+    <string name="me_update_hint">怎么更新、怎么确认自己是哪一版</string>
+    <string name="me_chevron">›</string>
+    <string name="version_short">PigBun v%1$s · 本地生成，图片不上传</string>
+    <string name="me_feedback_title">反馈</string>
+    <string name="me_about_body">PigBun v%1$s · 把图标包成小猪\n\n一个纯本地的图标包生成器：选图、配图、打包、签名都在手机里完成，图片不上传、不需要电脑、也不需要联网。一个包最多 512 个图标，生成的是标准 APK，装到桌面按图标包的方式替换即可。\n\n为什么做它：想在 ColorOS 上给每个 App 单独换图标，试过的包大多只能整套套用，改一个不想要的 App 也跟着变。所以做了这个——你只配想换的那几个，其余保持系统图标。\n\n每个生成出来的包都有自己的包名（每次生成都不一样），所以手机上可以同时装好几个图标包，想换回另一套直接切过去，不用卸载。</string>
+
+    <string name="me_usage_body">1. 在「图片」里导入喜欢的图，可以多选。\n2. 到「配图」给每个 App 指定一张图，点右侧可微调缩放、位置和旋转。\n3. 到「生成」填好名称、作者、备注，选形状，点「一键生成图标包」。\n4. 生成后点「立即安装」，装完回桌面：长按空白 →「图标」→ 选它；或在桌面长按任意图标 →「更多」→ 图标包。\n\nOPPO / realme（ColorOS，含 ColorOS 16）：系统桌面可以直接用 APK 图标包。装好包以后回桌面：长按要换的图标 →「编辑」→ 在弹窗里点「APP 当前图标」→ 展开图标包分组 → 选包里的图标。分组里列出来的就是这个包的全部图标（配了几个 App 就有几条，带名字）；条数对得上，说明包是被桌面正常读到的。想一次换全局，就在桌面长按空白 →「图标」→ 选这个包。\n「导出 ColorOS 主题」生成的是 .theme 备选方案，只有 APK 那份装不进你的系统的才需要它。\n\n生成后「生成」页下方会列出这个包包含的每个图标（App 名 + 包名）；装包的人点开图标包图标，看到的是同一份清单。</string>
+    <string name="me_about_title">关于 PigBun</string>
+    <string name="version_fmt">PigBun v%1$s · 把图标包成小猪\n把一个包最多 512 个图标打进标准 APK，无需电脑、无需联网、不上传任何图片。</string>
+    <string name="me_update_title">关于更新</string>
+    <string name="me_update_body">怎么更新：没有在线更新，也不用去应用商店找。我发新版本时，直接点开那个 APK 覆盖安装即可 —— 已导入的图、图标包、配置都会保留，装完这里显示的版本号会变。\n想确认自己是哪一版：点「关于 PigBun」，页里写着版本号；或「设置 → 应用 → PigBun」。\n遇到问题：点「反馈」→「复制诊断信息」，把版本、机型、当前包状态一起发我，能省很多来回。</string>
+    <string name="me_contact_label">联系作者（填一次就会记住，安装的人点「写信反馈」时会用到）</string>
+    <string name="contact_hint">邮箱或其它联系方式</string>
+    <string name="btn_feedback">写信反馈</string>
+    <string name="btn_diag">复制诊断信息</string>
+    <string name="contact_empty">还没填联系方式，请先在上面填一个邮箱</string>
+    <string name="contact_no_app">没有找到可用的邮件应用，已把联系方式复制到剪贴板</string>
+    <string name="diag_copied">诊断信息已复制，粘贴到邮件或聊天里即可</string>
+    <string name="diag_title">PigBun 诊断信息</string>
+    <string name="btn_share">分享</string>
+    <string name="btn_theme">导出 ColorOS 主题</string>
+    <string name="btn_share_intro">分享图文介绍</string>
+    <string name="theme_done">已存到「文件管理 → Download/PigBun」：%1$s（%2$s）\n用法：进「文件管理」找到它 → 点一下 → 选「主题商店 / 应用」，系统会把它当成一个纯图标主题装上。\n提醒：ColorOS 桌面本身能用 APK 图标包（长按图标 →「编辑」→「APP 当前图标」），.theme 只是备选。</string>
+    <string name="theme_failed">生成 ColorOS 主题失败：%1$s</string>
+    <string name="share_chooser">分享图标包</string>
+    <string name="share_title">分享这个图标包</string>
+    <string name="share_hint">给别人发文件用「图标包文件」；发朋友圈、小红书、微博想带文案就用「图文介绍」。\n微信会把 .apk 存成 .apk.1，对方改回 .apk 再装就行。</string>
+    <string name="share_apk">图标包文件（.apk）</string>
+    <string name="share_intro">图文介绍（带文案 + 封面）</string>
+    <string name="share_intro_chooser">分享图文介绍</string>
+    <string name="share_subject">我做了一套手机图标</string>
+    <string name="share_failed">分享失败，请改用「导出 APK」</string>
+
+    <!-- 模式切换 / 作者备注 / 生成清单 -->
+    <string name="mode_phone">手机图标</string>
+    <string name="mode_desktop">电脑图标</string>
+    <string name="hint_author">作者（写进图标包，装包的人能看到）</string>
+    <string name="hint_note">备注（也写进图标包，装包的人能看到）</string>
+    <string name="note_hint">比如：这套是淡色系，主体都居中</string>
+    <string name="result_manifest_title">这个包里包含这些图标</string>
+    <string name="result_manifest_tip">顺序就是打包顺序；装好后点开这个图标包，也能看到同一份清单。</string>
+    <string name="cfg_has_icon">配置里带了包图标和作者，已一并还原</string>
+    <string name="contact_default">only-chen@foxmail.com</string>
+    <string name="hint_fallback">未配图的 App（兜底图，默认关）</string>
+    <string name="fallback_on">开</string>
+    <string name="fallback_off">关</string>
+    <string name="btn_fallback_pick">选图</string>
+    <string name="fallback_none">关着的时候，没配图的 App 不会被写进图标包，桌面上保持系统图标。想覆盖更多 App 就选一张通用图再打开开关。</string>
+    <string name="fallback_set_on">已开启：%1$d 个没配图的 App 会套用这张通用图。</string>
+    <string name="fallback_set_off">已选好通用图，开关还是关的；打开后 %1$d 个没配图的 App 会套用它。</string>
+    <string name="fallback_need_image">先点「选图」挑一张通用图，再打开开关</string>
+    <string name="fallback_picked">通用图已设置</string>
+    <string name="fallback_failed">这张图读不出来，换一张试试</string>
+    <string name="check_fallback">其中 %1$d 个没配图的 App 会套用通用图。</string>
+    <string name="check_fallback_capped">通用图最多补到 512 个图标，超出的 App 会被跳过。</string>
+
+    <!-- 电脑图标 / 指针 -->
+    <string name="desk_title">电脑图标 · 指针</string>
+    <string name="desk_subtitle">用手机做，导出 .ico / .cur 发到电脑</string>
+    <string name="desk_pick_title">选一张图</string>
+    <string name="desk_pick_hint">建议用方图，或者主体在正中的图。导出时会按各个尺寸重新裁切。</string>
+    <string name="desk_btn_pick">选一张图</string>
+    <string name="desk_picked">已选好，接着调样式就能导出</string>
+    <string name="desk_style_title">样式</string>
+    <string name="desk_margin">边距</string>
+    <string name="desk_bg">底色</string>
+    <string name="desk_bg_transparent">透明</string>
+    <string name="desk_bg_white">白色</string>
+    <string name="desk_bg_sky">浅蓝</string>
+    <string name="desk_sizes_title">各尺寸实际效果</string>
+    <string name="desk_sizes_hint">Windows 会按不同场景从同一个 ico 里挑尺寸：任务栏用 32，桌面大图标用 128/256，16px 那格要是糊了，说明图案该再简一点。</string>
+    <string name="desk_export_title">导出</string>
+    <string name="desk_btn_ico">导出 .ico（16–256 全尺寸）</string>
+    <string name="desk_btn_cur">导出 .cur（指针）</string>
+    <string name="desk_cursor_title">做成鼠标指针</string>
+    <string name="desk_cursor_hint">在下面的图上点一下，把热点定在"箭头真正指着的那个点"，否则点起来会偏。</string>
+    <string name="desk_hot_label">热点：%1$d%%, %2$d%%</string>
+    <string name="desk_need_image">先选一张图</string>
+    <string name="desk_ico_ok">已保存到 下载/PigBun/%1$s</string>
+    <string name="desk_cur_ok">已保存到 下载/PigBun/%1$s</string>
+    <string name="desk_fail">导出失败：%1$s</string>
+    <string name="desk_howto_title">怎么用到电脑上</string>
+    <string name="desk_howto_body">图标：把 .ico 发到电脑，右键快捷方式/文件夹 →「属性」→「更改图标」→ 选这个文件。文件夹图标会生成 desktop.ini，只在同盘可见。\n指针：设置 →「鼠标」→「其他鼠标选项」→「指针」→「浏览」，选中 .cur。\n注意：这里只负责生成文件；一键套用到文件夹、快捷方式需要桌面版工具（后续版本）。</string>
+    <string name="me_desk_entry_title">电脑图标 · 指针</string>
+    <string name="me_desk_entry_desc">手机里做 .ico / .cur，导出后发到电脑用</string>
+
+    <!-- 电脑图标包（批量 .ico / 指针，v6.0） -->
+    <string name="me_desk_packs_title">电脑图标包</string>
+    <string name="btn_new_desk">新建</string>
+    <string name="desk_pack_summary">%1$d 套 · 当前「%2$s」</string>
+    <string name="desk_pack_meta">%1$s · 已选 %2$d 张 · 指针 %3$d 个</string>
+    <string name="desk_meta">%1$s · 图片 %2$d 张 · 已选 %3$d 张 · 指针 %4$d 个</string>
+    <string name="desk_no_image">还没有图片。先去「图片」页导入几张，手机图标和电脑图标共用这一份图库。</string>
+    <string name="desk_ico_tip">点一下勾选要导出的图，长按可以单独设计这一张（形状 / 底色 / 边距）；每张都会输出一个含 16–256 七个尺寸的 .ico。</string>
+    <string name="desk_cur_tip">Windows 的 15 个指针状态排成一行三个。点格子选图，长按清空；白底会自动转成透明。</string>
+    <string name="desk_export_ico">一键导出 %1$d 个 .ico（打包 zip）</string>
+    <string name="desk_export_cur">导出指针包（%1$d 个状态 · 含 install.inf）</string>
+</resources>

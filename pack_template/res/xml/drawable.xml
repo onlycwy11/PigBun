@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 占位内容：生成图标包时由 Axml.java 覆盖成真实的 drawable 列表 -->
+<resources>
+    <item drawable="ic_000" />
+</resources>

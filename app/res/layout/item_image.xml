@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.iconpack.studio.SquareFrame xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_img_cell"
+    android:clipToOutline="true">
+
+    <ImageView
+        android:id="@+id/thumb"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop" />
+
+    <TextView
+        android:id="@+id/del"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_gravity="top|right"
+        android:layout_margin="5dp"
+        android:background="@drawable/bg_del"
+        android:gravity="center"
+        android:text="×"
+        android:textColor="@color/text"
+        android:textSize="15sp" />
+</com.iconpack.studio.SquareFrame>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ================= 设计基座 v2「清晨蓝」 =================
+         目标：白底留白 + 一层很淡的天青，主色只出现在该被点到的地方。
+         规则：同屏只允许一处实心主色（主按钮），其余选中态一律「淡底 + 主色字」。
+    -->
+
+    <!-- 背景与表面：背景带一丝天青，卡片纯白靠描边分层，不用重阴影 -->
+    <color name="bg">#F7FAFD</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_alt">#F4F9FD</color>
+
+    <!-- 文字：墨蓝 → 蓝灰 → 更浅的蓝灰 -->
+    <color name="ink">#1B2A3A</color>
+    <color name="ink_2">#6E8399</color>
+    <color name="ink_3">#A7B7C7</color>
+
+    <!-- 线条：极淡的蓝，用来代替阴影做分层 -->
+    <color name="line">#E9F2FA</color>
+    <color name="line_strong">#D8E8F4</color>
+
+    <!-- 主色：清澈天蓝 -->
+    <color name="brand">#3B9BE8</color>
+    <color name="brand_press">#2E86CE</color>
+    <color name="brand_soft">#E3F1FB</color>
+    <color name="brand_tint">#F1F8FE</color>
+    <!-- 选中态的文字色（淡底上的主色字） -->
+    <color name="on_brand">#2A7FBF</color>
+
+    <!-- 语义色：低饱和，只在提示文字上用，不铺面 -->
+    <color name="accent_warm">#F79E7A</color>
+    <color name="danger">#D9594A</color>
+    <color name="danger_tint">#FDEEEC</color>
+    <color name="success">#2E9E7E</color>
+    <color name="warning">#C98524</color>
+    <color name="disabled_bg">#E6F1F9</color>
+
+    <!-- 「可点空位」的虚线框：比 line_strong 明显一档，但仍属淡色系 -->
+    <color name="pick_line">#A9D4F2</color>
+
+    <color name="white">#FFFFFF</color>
+
+    <!-- ================= 兼容别名（旧名指向新值，勿在新代码使用） ================= -->
+    <color name="card">@color/surface</color>
+    <color name="text">@color/ink</color>
+    <color name="sub">@color/ink_2</color>
+    <color name="primary">@color/brand</color>
+    <color name="primary_deep">@color/brand_press</color>
+    <color name="chip_bg">@color/brand_tint</color>
+    <color name="accent">@color/brand</color>
+</resources>
