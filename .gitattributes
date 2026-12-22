@@ -1,0 +1,18 @@
+# 统一换行，避免 Windows 提交时整仓库 diff
+* text=auto eol=lf
+
+# PowerShell / BAT 也统一 LF：pwsh 7 完全支持，仓库里没有 cmd 脚本
+*.ps1 text eol=lf
+
+# 二进制
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.cur binary
+*.apk binary
+*.jar binary
+*.zip binary
+*.p12 binary
+*.der binary

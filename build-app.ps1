@@ -84,7 +84,7 @@ if ($LASTEXITCODE -ne 0) { throw "aapt2 compile 失败" }
 
 & $AAPT2 link -o "$out\base.apk" -I $ANDROID_JAR --manifest "$app\AndroidManifest.xml" `
     -R "$out\res.zip" -A "$app\assets" --java "$out\gen" `
-    --min-sdk-version 26 --target-sdk-version 34 --auto-add-overlay --debug-mode
+    --min-sdk-version 24 --target-sdk-version 34 --auto-add-overlay
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link 失败" }
 Write-Host "资源编译完成"
 
@@ -114,7 +114,7 @@ foreach ($f in Get-ChildItem "$out\classes" -Recurse -Filter *.class) {
     $es.Dispose()
 }
 $jar.Dispose()
-& "$tc\bt37\android-37.0\d8.bat" --release --min-api 26 --lib $ANDROID_JAR --output "$out\dex" "$out\classes.jar" $APKSIG
+& "$tc\bt37\android-37.0\d8.bat" --release --min-api 24 --lib $ANDROID_JAR --output "$out\dex" "$out\classes.jar" $APKSIG
 if ($LASTEXITCODE -ne 0) { throw "d8 失败" }
 Write-Host "dex 生成完成"
 
@@ -133,7 +133,7 @@ if ($LASTEXITCODE -ne 0) { throw "zipalign 失败" }
 $ver = ([regex]::Match((Get-Content "$app\AndroidManifest.xml" -Raw), 'versionName="([^"]+)"')).Groups[1].Value
 $final = "$dist\PigBun-$ver.apk"
 & "$BT\apksigner.bat" sign --ks $ks --ks-pass "pass:$ksPass" --key-pass "pass:$ksPass" `
-    --min-sdk-version 26 --out $final "$out\aligned.apk"
+    --min-sdk-version 24 --out $final "$out\aligned.apk"
 if ($LASTEXITCODE -ne 0) { throw "apksigner 失败" }
 
 & "$BT\apksigner.bat" verify --print-certs $final

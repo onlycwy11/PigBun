@@ -109,13 +109,12 @@
     <string name="version_fmt">PigBun v%1$s · 把图标包成小猪\n把一个包最多 512 个图标打进标准 APK，无需电脑、无需联网、不上传任何图片。</string>
     <string name="me_update_title">关于更新</string>
     <string name="me_update_body">怎么更新：没有在线更新，也不用去应用商店找。我发新版本时，直接点开那个 APK 覆盖安装即可 —— 已导入的图、图标包、配置都会保留，装完这里显示的版本号会变。\n想确认自己是哪一版：点「关于 PigBun」，页里写着版本号；或「设置 → 应用 → PigBun」。\n遇到问题：点「反馈」→「复制诊断信息」，把版本、机型、当前包状态一起发我，能省很多来回。</string>
-    <string name="me_contact_label">联系作者（填一次就会记住，安装的人点「写信反馈」时会用到）</string>
-    <string name="contact_hint">邮箱或其它联系方式</string>
-    <string name="btn_feedback">写信反馈</string>
+    <string name="me_contact_label">反馈方式</string>
+    <string name="fb_issue_note">问题和建议请提到 GitHub Issues。先点「复制诊断信息」，提 Issue 时一起贴上，能省很多来回。</string>
+    <string name="btn_feedback">打开 GitHub Issues</string>
     <string name="btn_diag">复制诊断信息</string>
-    <string name="contact_empty">还没填联系方式，请先在上面填一个邮箱</string>
-    <string name="contact_no_app">没有找到可用的邮件应用，已把联系方式复制到剪贴板</string>
-    <string name="diag_copied">诊断信息已复制，粘贴到邮件或聊天里即可</string>
+    <string name="fb_issue_no_app">没有找到可用浏览器，已把 Issues 地址复制到剪贴板</string>
+    <string name="diag_copied">诊断信息已复制，粘贴到 Issue 里即可</string>
     <string name="diag_title">PigBun 诊断信息</string>
     <string name="btn_share">分享</string>
     <string name="btn_theme">导出 ColorOS 主题</string>
@@ -140,7 +139,7 @@
     <string name="result_manifest_title">这个包里包含这些图标</string>
     <string name="result_manifest_tip">顺序就是打包顺序；装好后点开这个图标包，也能看到同一份清单。</string>
     <string name="cfg_has_icon">配置里带了包图标和作者，已一并还原</string>
-    <string name="contact_default">only-chen@foxmail.com</string>
+    <string name="fb_issue_url" translatable="false">https://github.com/onlycwy11/PigBun/issues</string>
     <string name="hint_fallback">未配图的 App（兜底图，默认关）</string>
     <string name="fallback_on">开</string>
     <string name="fallback_off">关</string>

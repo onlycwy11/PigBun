@@ -73,22 +73,15 @@
                     android:textColor="@color/sub"
                     android:textSize="12sp" />
 
-                <EditText
-                    android:id="@+id/fb_email"
+                <TextView
+                    android:id="@+id/fb_note"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
-                    android:background="@drawable/bg_input"
-                    android:hint="@string/contact_hint"
-                    android:imeOptions="actionDone"
-                    android:inputType="textEmailAddress"
-                    android:maxLength="60"
-                    android:paddingLeft="14dp"
-                    android:paddingRight="14dp"
-                    android:singleLine="true"
+                    android:lineSpacingExtra="3dp"
+                    android:text="@string/fb_issue_note"
                     android:textColor="@color/text"
-                    android:textColorHint="@color/sub"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
