@@ -111,7 +111,7 @@ public static class IconPreview4
             g.DrawString("96 / 48 px", fS, ink2, 330, 752);
 
             g.DrawLine(pen, 40, 790, 1420, 790);
-            g.DrawString("PigBun · 把图标包成小猪 — 前景 108%，无任何底卡", fS, ink2, 40, 800);
+            g.DrawString("PigBun · 把图标包成小猪 — 前景顶满画布（102%），无任何底卡", fS, ink2, 40, 800);
             c.Save(dst, ImageFormat.Png);
         }
     }
