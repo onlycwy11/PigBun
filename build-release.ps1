@@ -1,10 +1,11 @@
-# 出包助手：改版本号 → （可选）重建模板 → 构建 APK → 校验 → 拷到交付目录
+﻿# 出包助手：改版本号 → （可选）重建模板 → 构建 APK → 校验 → 拷到交付目录
 #
-# 用法示例：
-#   pwsh -NoProfile -File .\build-release.ps1 -Version 1.0.11
-#   pwsh -NoProfile -File .\build-release.ps1 -Version 1.0.11 -WithTemplate   # 改过说明页/模板时
-#   pwsh -NoProfile -File .\build-release.ps1 -Version 1.1.0 -VersionCode 200  # 手动指定 versionCode
-#   pwsh -NoProfile -File .\build-release.ps1 -Version 1.0.11 -SkipBuild      # 只看计划，不动文件
+# 用法示例（在 D:\Python\IconPackStudio 目录下开 PowerShell，直接跑这个脚本即可）：
+#   .\build-release.ps1 -Version 1.0.11
+#   .\build-release.ps1 -Version 1.0.11 -WithTemplate   # 改过说明页/模板时
+#   .\build-release.ps1 -Version 1.1.0 -VersionCode 200  # 手动指定 versionCode
+#   .\build-release.ps1 -Version 1.0.11 -SkipBuild      # 只看计划，不动文件
+# 兼容 Windows 自带 PowerShell 5.1 与 PowerShell 7（脚本为 UTF-8 带 BOM）
 param(
     [Parameter(Mandatory = $true)][string]$Version,
     [int]$VersionCode = 0,
@@ -30,8 +31,11 @@ $curVn = ([regex]::Match($xml, 'android:versionName="([^"]+)"')).Groups[1].Value
 
 # 不给就自动 +1：Android 只要求单调递增，这样永远不会出现「装不上 / 降级」
 $newVc = if ($VersionCode -gt 0) { $VersionCode } else { $curVc + 1 }
-if ($newVc -le $curVc) {
-    throw "versionCode 必须大于当前值 $curVc（你给的是 $newVc）"
+if ($newVc -lt $curVc) {
+    throw "versionCode 不能小于当前值 $curVc（你给的是 $newVc）。要同版本重出就传 $curVc，要发新版就不传，脚本自动 +1。"
+}
+if ($newVc -eq $curVc) {
+    Write-Host "[注意] 与已出包版本号相同（vc=$curVc），属同版本重出：同签名可以直接覆盖安装，不影响升级。"
 }
 
 Write-Host "当前版本：$curVn / vc=$curVc"
@@ -39,7 +43,10 @@ Write-Host "本次版本：$Version / vc=$newVc"
 
 if ($SkipBuild) {
     Write-Host "[DryRun] 只打印计划，未修改任何文件。"
-    Write-Host "[DryRun] 会执行：改 Manifest → $([bool]$WithTemplate ? '重建模板 → ' : '')build-app.ps1 → 校验 → 拷到 $deliverDir"
+    $plan = '改 Manifest → '
+    if ($WithTemplate) { $plan += '重建模板 → ' }
+    $plan += "build-app.ps1 → 校验 → 拷到 $deliverDir"
+    Write-Host "[DryRun] 会执行：$plan"
     return
 }
 
@@ -52,13 +59,13 @@ Write-Host "已写入 AndroidManifest.xml"
 # ---- 2. 改过说明页 / 图标包模板就先重建模板 ----
 if ($WithTemplate) {
     Write-Host "`n=== 重建模板 APK ==="
-    & pwsh -NoProfile -File (Join-Path $root 'build-template.ps1')
+    & (Join-Path $root 'build-template.ps1')
     if ($LASTEXITCODE -ne 0) { throw "模板构建失败" }
 }
 
 # ---- 3. 构建主 App ----
 Write-Host "`n=== 构建主 App ==="
-& pwsh -NoProfile -File (Join-Path $root 'build-app.ps1')
+& (Join-Path $root 'build-app.ps1')
 if ($LASTEXITCODE -ne 0) { throw "构建失败" }
 
 $apk = Join-Path $root "dist\PigBun-$Version.apk"

@@ -270,7 +270,7 @@ public class PackInfoActivity extends Activity {
         hero.addView(sectionRow, sectionLp);
 
         TextView sectionSub = new TextView(this);
-        sectionSub.setText("下面每一个都是打包进去的图标，装包以后桌面从这里取图");
+        sectionSub.setText("以下已罗列展示包内所含图标，装包以后桌面将从这里取图");
         sectionSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         sectionSub.setTextColor(Color.parseColor(COLOR_INK3));
         sectionSub.setPadding(0, dp(5), 0, 0);
@@ -309,7 +309,7 @@ public class PackInfoActivity extends Activity {
             emptyCard.addView(empty);
 
             TextView emptySub = new TextView(this);
-            emptySub.setText("回「PigBun」给 App 配几张图，重新生成一次就好");
+            emptySub.setText("回「PigBun」给 App 配几张图，重新生成一次即可");
             emptySub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             emptySub.setTextColor(Color.parseColor(COLOR_INK3));
             emptySub.setPadding(0, dp(6), 0, 0);
@@ -340,8 +340,8 @@ public class PackInfoActivity extends Activity {
         footer.addView(howTitle);
 
         TextView how = new TextView(this);
-        how.setText("OPPO / realme（ColorOS）：桌面长按任意图标 →「编辑」→ 弹窗里点「APP 当前图标」"
-                + " → 展开图标包分组 → 选这里面的图标。想一次换全局，就长按桌面空白 →「图标」→ 选「"
+        how.setText("部分支持更换图标包的操作系统（如 ColorOS 16）：桌面长按任意图标 →「（更多）编辑」→ 弹窗里点「APP 当前图标」"
+                + " → 展开图标包分组 → 选这里面的图标。想一次换全局，部分机型可长按桌面空白 →「图标」→ 选「"
                 + name + "」\n"
                 + "Nova / Lawnchair 等桌面：设置 →「图标包」→ 选「" + name + "」");
         how.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);

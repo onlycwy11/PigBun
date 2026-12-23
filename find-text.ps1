@@ -1,9 +1,9 @@
-# 在 App 源码里按文字定位：不区分大小写，按“字面子串”搜，不用写正则
+﻿# 在 App 源码里按文字定位：不区分大小写，按“字面子串”搜，不用写正则
 #
 # 用法：
-#   pwsh -NoProfile -File .\find-text.ps1 去白底
-#   pwsh -NoProfile -File .\find-text.ps1 "使用说明"
-#   pwsh -NoProfile -File .\find-text.ps1 未署名 -Context 1     # 顺带显示上下 1 行
+#   .\find-text.ps1 去白底
+#   .\find-text.ps1 "使用说明"
+#   .\find-text.ps1 未署名 -Context 1     # 顺带显示上下 1 行
 param(
     [Parameter(Mandatory = $true, Position = 0)][string]$Text,
     [int]$Context = 0
@@ -34,5 +34,5 @@ if ($hit -eq 0) {
     Write-Output "没找到「$Text」。换个更短的片段试试（比如只搜其中 2–4 个字），或确认它是不是拼出来的字符串。"
 } else {
     Write-Output ""
-    Write-Output "共 $hit 处。改完记得跑：pwsh -NoProfile -File .\build-release.ps1 -Version <新版本号>"
+    Write-Output "共 $hit 处。改完记得跑：.\build-release.ps1 -Version <新版本号>"
 }

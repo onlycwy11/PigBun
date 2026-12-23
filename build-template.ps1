@@ -1,4 +1,4 @@
-# 构建「图标包模板 APK」(pack_template) —— 生成后被打包进主 App 的 assets
+﻿# 构建「图标包模板 APK」(pack_template) —— 生成后被打包进主 App 的 assets
 # 用法：pwsh -NoProfile -File .\build-template.ps1
 $ErrorActionPreference = 'Stop'
 

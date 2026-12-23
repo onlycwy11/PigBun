@@ -1,4 +1,4 @@
-# 构建主 App：aapt2 → javac → d8 → 打包 → zipalign → apksigner
+﻿# 构建主 App：aapt2 → javac → d8 → 打包 → zipalign → apksigner
 # 用法：pwsh -NoProfile -File .\build-app.ps1
 # 依赖：JDK 17+（JAVA_HOME）、_toolchain 下的 build-tools / android.jar（见 README）
 $ErrorActionPreference = 'Stop'
