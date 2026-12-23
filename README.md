@@ -9,15 +9,16 @@
 ## 截图展示
 
 <!--
-  截图位：把 5 张图按下面的文件名放进 docs/screenshots/ 即可，不用改这段。
-  文件名与顺序说明见 docs/screenshots/说明.md
+  展示图：docs/screenshots/all.jpg 是把 5 张竖版截图横向拼成的一张宽图（单张原图在同目录）。
+  用不带固定宽度的写法，GitHub 会按容器宽度自动缩放，任何窗口宽度下都是整齐一行。
+  改图后重拼：见 archive 里的 make-strip.ps1（5 张 720 宽、间距 28、浅灰底）。
 -->
 <p align="center">
-  <img src="docs/screenshots/1-images.jpg" width="180" alt="图片页">
-  <img src="docs/screenshots/2-assign.jpg" width="180" alt="配图页">
-  <img src="docs/screenshots/3-build.jpg" width="180" alt="生成页">
-  <img src="docs/screenshots/4-home.jpg" width="180" alt="我的页">
-  <img src="docs/screenshots/5-pack-page.jpg" width="180" alt="桌面效果">
+  <img src="docs/screenshots/all.jpg" alt="图片页 / 配图页 / 生成页 / 我的页 / 图标包说明页">
+</p>
+
+<p align="center">
+  <sub><b>图片 · 配图 · 生成 · 我的 · 图标包说明页</b></sub>
 </p>
 
 ---
