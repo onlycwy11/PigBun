@@ -6,18 +6,18 @@
 
 > 与 OPPO 官方无关，ColorOS 是其商标。本项目只是利用系统桌面「第三方图标包」这一公开入口。
 
-## 截图
+## 截图展示
 
 <!--
   截图位：把 5 张图按下面的文件名放进 docs/screenshots/ 即可，不用改这段。
   文件名与顺序说明见 docs/screenshots/说明.md
 -->
 <p align="center">
-  <img src="docs/screenshots/1-images.png" width="190" alt="图片页">
-  <img src="docs/screenshots/2-assign.png" width="190" alt="配图页">
-  <img src="docs/screenshots/3-build.png" width="190" alt="生成页">
-  <img src="docs/screenshots/4-pack-page.png" width="190" alt="图标包说明页">
-  <img src="docs/screenshots/5-home.png" width="190" alt="桌面效果">
+  <img src="docs/screenshots/1-images.jpg" width="180" alt="图片页">
+  <img src="docs/screenshots/2-assign.jpg" width="180" alt="配图页">
+  <img src="docs/screenshots/3-build.jpg" width="180" alt="生成页">
+  <img src="docs/screenshots/4-home.jpg" width="180" alt="我的页">
+  <img src="docs/screenshots/5-pack-page.jpg" width="180" alt="桌面效果">
 </p>
 
 ---
